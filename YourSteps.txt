@@ -1,10 +1,14 @@
 Your steps after this update:
 
 1. Pull/deploy both the Frontend and Backend changes.
-2. No new PostgreSQL migration file is required for this change. The profile editor uses existing users.name, users.email, and organizations.name columns from the already-existing auth/organization migrations.
-3. Make sure your existing database has already run the previous migrations through Backend/migrations/006_billing_subscriptions.sql. If your deployed database is already current, do not run anything extra.
-4. After deployment, sign up or log in, open /console, and you should land on the Project Select onboarding experience instead of being forced into project creation.
-5. Create a project from /console/new. After creation, you should return to /console (ProjectSelectView) rather than being opened inside the project overview.
-6. Test profile editing at /console/profile: update display name, email, and workspace name, then save.
-7. Test project cards at /console: use Copy ID on a project card and verify the slug/project ID copies to your clipboard.
-8. Test the Free plan indicator in the ProjectSelectView header: clicking it should open /console/subscription.
+2. No new PostgreSQL migration file is required. These changes use existing users.name and organizations.name columns from the existing auth/organization migrations.
+3. Make sure your deployed database has already run the previous migrations through Backend/migrations/006_billing_subscriptions.sql. If it is already current, do not run anything extra.
+4. Set VITE_API_URL in the frontend environment when deploying. The console now reads the proxy endpoint from that variable everywhere instead of hardcoding backend URLs in UI snippets/sidebar.
+5. After deployment, sign up or log in, open /console, and verify the Project Select onboarding is shown for an empty workspace.
+6. Create a project from /console/new. After creation, you should return to /console (ProjectSelectView), not the project overview.
+7. Test /console/profile: update the display name only. Email should be visible but disabled/read-only.
+8. Test /console/workspace: update the workspace name and save.
+9. Test the Getting Started card: finish all steps or click the X. It should stay hidden for that account using local cache.
+10. Test project cards at /console: Copy ID should copy the project slug/ID without opening the project.
+11. Test the Proxy endpoint box in the sidebar: clicking it should copy the endpoint URL.
+12. Recommended next Coming soon page to build: Members. It unlocks real collaboration and makes Roles/Invites useful immediately after it exists.
