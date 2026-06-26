@@ -1,14 +1,38 @@
 Your steps after this update:
 
-1. Pull/deploy both the Frontend and Backend changes.
-2. No new PostgreSQL migration file is required. These changes use existing users.name and organizations.name columns from the existing auth/organization migrations.
-3. Make sure your deployed database has already run the previous migrations through Backend/migrations/006_billing_subscriptions.sql. If it is already current, do not run anything extra.
-4. Set VITE_API_URL in the frontend environment when deploying. The console now reads the proxy endpoint from that variable everywhere instead of hardcoding backend URLs in UI snippets/sidebar.
-5. After deployment, sign up or log in, open /console, and verify the Project Select onboarding is shown for an empty workspace.
-6. Create a project from /console/new. After creation, you should return to /console (ProjectSelectView), not the project overview.
-7. Test /console/profile: update the display name only. Email should be visible but disabled/read-only.
-8. Test /console/workspace: update the workspace name and save.
-9. Test the Getting Started card: finish all steps or click the X. It should stay hidden for that account using local cache.
-10. Test project cards at /console: Copy ID should copy the project slug/ID without opening the project.
-11. Test the Proxy endpoint box in the sidebar: clicking it should copy the endpoint URL.
-12. Recommended next Coming soon page to build: Members. It unlocks real collaboration and makes Roles/Invites useful immediately after it exists.
+1. Deploy both Frontend and Backend from this branch.
+2. No new PostgreSQL migration is required for the current profile/workspace/onboarding/mobile fixes. They use existing users and organizations columns.
+3. Confirm VITE_API_URL is set in the frontend environment. The sidebar proxy endpoint and demo snippets now read from this value.
+4. On a phone-sized screen, verify the console header wraps instead of squeezing the page width, and Project Select cards/actions stay full width.
+5. Open /console/profile and verify:
+   - Display name can be edited.
+   - Email is read-only.
+   - The profile avatar uses the Google/Auth0 image when one is available.
+   - Auth ID is masked in the UI.
+6. Open /console/workspace and verify workspace name editing still works.
+7. On /console, verify Getting Started has its close button beside the progress summary, and the card stays hidden after finishing all steps or pressing X.
+8. Test the sidebar Proxy endpoint box; clicking it should copy the configured endpoint.
+
+Recommended next update: Members, then Roles, then Invites.
+
+How Members should work next:
+1. Backend files to update:
+   - Backend/migrations/007_members_invites.sql: add invitation fields/tables if needed for pending invites, accepted timestamps, and invite tokens.
+   - Backend/auth.cjs: expand organization role helpers if we add role-based member management rules.
+   - Backend/server.cjs: add /api/members and /api/invites endpoints for listing members, inviting users, changing roles, and removing members.
+2. Frontend files to update:
+   - Frontend/src/components/pages/MembersPage.jsx: replace the Coming soon page with a real members table, role badges, invite actions, remove-member actions, and loading/empty states.
+   - Frontend/src/components/pages/RolesPage.jsx or a shared roles config file: define Owner/Admin/Developer/Viewer permissions so Members can assign roles consistently.
+   - Frontend/src/views/ConsoleShell.jsx: route members/roles/invites to real pages instead of PlaceholderPage as each page becomes active.
+   - Frontend/src/contexts/LethemContext.jsx: add loadMembers/loadInvites helpers if member data should be shared across pages.
+   - Frontend/src/global/style.css: add responsive table/card styles for mobile member management.
+3. User flow:
+   - Owner opens Members.
+   - Owner sees current organization members and roles.
+   - Owner invites a teammate by email and selects a role.
+   - Pending invites appear in Invites.
+   - When the teammate accepts/signs in, they become an organization member and can access allowed project areas.
+4. Why Members first:
+   - It unlocks collaboration immediately.
+   - Roles are only useful once there are multiple members to assign them to.
+   - Invites become much clearer after the Members list exists.
